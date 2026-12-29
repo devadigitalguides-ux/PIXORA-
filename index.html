@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXORA | Photography Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#090909;color:#fff}
+header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292929}
+.logo{font-size:27px;font-weight:bold;letter-spacing:3px;color:#d8b76c}
+nav a{color:#ddd;text-decoration:none;margin-left:22px;font-size:14px}
+button,.btn{background:#d8b76c;color:#111;border:0;padding:13px 20px;border-radius:5px;font-weight:bold;cursor:pointer;text-decoration:none}
+.outline{background:transparent;color:#d8b76c;border:1px solid #d8b76c}
+.hero{text-align:center;padding:100px 20px 85px;background:radial-gradient(ellipse at top,#302719 0%,#090909 65%)}
+.hero h1{font-size:clamp(38px,7vw,70px);line-height:1.15;margin-bottom:20px}
+.gold{color:#d8b76c}
+.hero p{color:#aaa;font-size:17px;line-height:1.7;margin-bottom:30px}
+.section{padding:65px 7%;text-align:center}
+.section h2{font-size:32px;margin-bottom:14px}
+.sub{color:#999;margin-bottom:35px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;text-align:left}
+.card{background:#151515;border:1px solid #303030;padding:27px;border-radius:12px}
+.card h3{color:#d8b76c;margin-bottom:13px}
+.card p{color:#aaa;line-height:1.7;font-size:14px}
+.card button{margin-top:20px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.feature{background:#151515;padding:23px;border-radius:10px;border:1px solid #292929}
+.feature h3{font-size:16px;margin-bottom:10px;color:#d8b76c}
+.feature p{font-size:13px;color:#aaa;line-height:1.6}
+.loginbox{max-width:450px;margin:auto;background:#151515;padding:30px;border:1px solid #383838;border-radius:12px}
+.loginbox input,.loginbox select{width:100%;padding:14px;margin:9px 0;background:#090909;border:1px solid #444;color:white;border-radius:5px}
+.loginbox button{width:100%;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
+@media(max-width:600px){header{padding:0 4%;height:auto;min-height:70px}nav a{margin-left:9px;font-size:12px}.hero{padding:75px 17px}.section{padding:50px 5%}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">PIXORA.</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#services">Explore</a>
+  <a href="#login">Login</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <h1>Capture. Create.<br><span class="gold">Connect.</span></h1>
+ <p>One powerful platform for photographers, studios<br>and people who love beautiful memories.</p>
+ <a class="btn" href="#services">Explore PIXORA</a>
+ <a class="btn outline" href="#login">Join PIXORA</a>
+</section>
+
+<section class="section" id="services">
+ <h2>Welcome to <span class="gold">PIXORA</span></h2>
+ <p class="sub">Choose how you want to experience photography.</p>
+ <div class="cards">
+  <div class="card">
+   <h3>Photographers</h3>
+   <p>Create your professional portfolio, showcase your work and receive customer enquiries and bookings.</p>
+   <button onclick="showLogin('Photographer')">Join as Photographer</button>
+  </div>
+  <div class="card">
+   <h3>Photography Studios</h3>
+   <p>Build your studio profile, display packages, manage bookings and grow your business.</p>
+   <button onclick="showLogin('Studio')">Join as Studio</button>
+  </div>
+  <div class="card">
+   <h3>Customers</h3>
+   <p>Discover photographers, explore portfolios and find the right photography service for your event.</p>
+   <button onclick="showLogin('Customer')">Join as Customer</button>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <h2>Everything in <span class="gold">One Place</span></h2>
+ <p class="sub">Tools to manage and explore your photography journey.</p>
+ <div class="features">
+  <div class="feature"><h3>Portfolio</h3><p>Upload and showcase your best photographs.</p></div>
+  <div class="feature"><h3>Pose Library</h3><p>Explore wedding, couple, baby and birthday poses.</p></div>
+  <div class="feature"><h3>Bookings</h3><p>Manage event dates and customer enquiries.</p></div>
+  <div class="feature"><h3>Packages</h3><p>Display photography packages and pricing.</p></div>
+  <div class="feature"><h3>Payments</h3><p>Track advance and balance payments.</p></div>
+  <div class="feature"><h3>Business Reports</h3><p>Monitor expenses, earnings and profits.</p></div>
+ </div>
+</section>
+
+<section class="section" id="login">
+ <h2>Welcome to <span class="gold">PIXORA</span></h2>
+ <p class="sub">Sign in or create your account.</p>
+ <div class="loginbox">
+  <select id="role">
+   <option value="Customer">Customer</option>
+   <option value="Photographer">Photographer</option>
+   <option value="Studio">Photography Studio</option>
+  </select>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p style="margin-top:20px;color:#aaa">New to PIXORA?</p>
+  <button class="outline" onclick="signup()">Create Account</button>
+  <p id="message" style="margin-top:15px;color:#d8b76c"></p>
+ </div>
+</section>
+
+<footer>
+ <div class="logo">PIXORA.</div>
+ <p style="margin-top:12px">Your Photography. Your Platform.</p>
+ <p style="margin-top:8px">© 2026 PIXORA. All rights reserved.</p>
+</footer>
+
+<script>
+function showLogin(role){
+ document.getElementById('role').value=role;
+ document.getElementById('login').scrollIntoView({behavior:'smooth'});
+}
+function login(){
+ document.getElementById('message').innerText=
+ 'Login will be connected securely with Supabase in the next stage.';
+}
+function signup(){
+ document.getElementById('message').innerText=
+ 'Account registration will be connected with Supabase in the next stage.';
+}
+</script>
+</body>
+</html>
