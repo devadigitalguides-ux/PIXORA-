@@ -63,8 +63,23 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
 .profile-row span:first-child{color:#888}
 .section-page{max-width:900px}
 .notice{background:#211c11;border:1px solid #5a4928;color:#dfc98e;border-radius:9px;padding:14px;margin-top:15px;font-size:13px;line-height:1.6}
+.portfolio-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.portfolio-form input{width:100%;min-width:0;padding:13px;background:#090909;border:1px solid #444;color:#fff;border-radius:7px}
+.portfolio-form .full{grid-column:1/-1}
+.portfolio-form input[type=file]{padding:10px}
+.portfolio-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.portfolio-status{color:var(--gold);font-size:13px;line-height:1.5;margin-top:12px;min-height:18px}
+.gallery-block{margin-top:25px}
+.gallery-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.gallery-heading h3{color:var(--gold);font-size:17px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.photo-card{background:#0c0c0c;border:1px solid #333;border-radius:9px;overflow:hidden}
+.photo-card img{width:100%;height:155px;object-fit:cover;display:block;background:#222}
+.photo-card-bottom{padding:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.photo-card-bottom small{color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delete-photo{border:1px solid #754444;background:transparent;color:#e7a0a0;border-radius:5px;padding:6px 8px;font-size:11px;flex-shrink:0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-grid{grid-template-columns:1fr}.dashboard{grid-template-columns:190px 1fr}.sidebar{padding:18px 10px}}
-@media(max-width:650px){header{padding:0 4%;height:64px}nav{gap:10px}nav a{font-size:12px}.hero{padding:70px 16px}.section{padding:48px 5%}.dashboard{display:block}.sidebar{display:flex;overflow-x:auto;gap:5px;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.side-label{display:none}.side-link{min-width:max-content;width:auto;padding:10px 12px;font-size:12px;margin:0}.side-link span{font-size:15px}.dash-main{padding:24px 5%}.dash-top h1{font-size:23px}.stats{gap:10px}.stat{padding:15px}.stat .number{font-size:24px}.quick-grid{grid-template-columns:1fr}.loginbox{padding:22px}}
+@media(max-width:650px){header{padding:0 4%;height:64px}nav{gap:10px}nav a{font-size:12px}.hero{padding:70px 16px}.section{padding:48px 5%}.dashboard{display:block}.sidebar{display:flex;overflow-x:auto;gap:5px;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.side-label{display:none}.side-link{min-width:max-content;width:auto;padding:10px 12px;font-size:12px;margin:0}.side-link span{font-size:15px}.dash-main{padding:24px 5%}.dash-top h1{font-size:23px}.stats{gap:10px}.stat{padding:15px}.stat .number{font-size:24px}.quick-grid{grid-template-columns:1fr}.loginbox{padding:22px}.portfolio-form{grid-template-columns:1fr}.portfolio-form .full{grid-column:auto}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -150,6 +165,7 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
 const SUPABASE_URL = 'https://cpqzmecevuqowbrcsdio.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ufgIY8RaSsJjVvKZmInXVA_KkIj7eJP';
 const pixora = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const PORTFOLIO_BUCKET = 'pixora-portfolio';
 let currentUser = null;
 let currentRole = 'Photographer';
 let currentName = '';
@@ -231,21 +247,38 @@ function showPage(page,button){
      </div>
     </div>
     <div class="panel"><h2>Workspace Profile</h2><p class="hint">Your account is signed in and ready to set up.</p>
-     <div class="profile-row"><span>Account type</span><b>${currentRole}</b></div>
-     <div class="profile-row"><span>Email</span><b style="max-width:60%;overflow-wrap:anywhere">${currentUser.email||''}</b></div>
-     <div class="profile-row"><span>Portfolio</span><b>Not set up</b></div>
-     <div class="notice">This is your new dashboard. Portfolio uploads, bookings, pose library and finance tools will be connected in upcoming steps.</div>
+     <div class="profile-row"><span>Account type</span><b>${escapeHtml(currentRole)}</b></div>
+     <div class="profile-row"><span>Email</span><b style="max-width:60%;overflow-wrap:anywhere">${escapeHtml(currentUser.email||'')}</b></div>
+     <div class="profile-row"><span>Portfolio</span><b>Open to view</b></div>
+     <div class="notice">Your portfolio uploads are stored securely under your signed-in account.</div>
     </div>
    </div>`;
+ }else if(page==='portfolio'){
+  content.innerHTML=`
+   <div class="panel section-page">
+    <h2>Build Your Portfolio</h2>
+    <p class="hint">Create a gallery and upload your best photography work. Only your account can manage these uploads.</p>
+    <div class="portfolio-form">
+     <input id="galleryName" type="text" maxlength="50" placeholder="Gallery name (e.g. Wedding)">
+     <input id="portfolioFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+     <div class="full portfolio-actions">
+      <button class="primary" id="uploadPortfolioBtn" onclick="uploadPortfolioPhotos()">Upload Photos</button>
+      <button class="outline" onclick="loadPortfolio()">Refresh Portfolio</button>
+     </div>
+    </div>
+    <p class="hint" style="margin-top:10px">JPG, PNG or WEBP · Maximum 10 MB per photo · You can select multiple photos.</p>
+    <div id="portfolioStatus" class="portfolio-status" aria-live="polite"></div>
+    <div id="portfolioGalleries"><div class="empty">Loading your portfolio...</div></div>
+   </div>`;
+  loadPortfolio();
  }else if(page==='profile'){
   content.innerHTML=`<div class="panel section-page"><h2>Profile Settings</h2><p class="hint">Your PIXORA account information.</p>
-   <div class="profile-row"><span>Account type</span><b>${currentRole}</b></div>
-   <div class="profile-row"><span>Email address</span><b style="overflow-wrap:anywhere">${currentUser?.email||''}</b></div>
-   <div class="profile-row"><span>Display name</span><b>${currentName||'Not added yet'}</b></div>
+   <div class="profile-row"><span>Account type</span><b>${escapeHtml(currentRole)}</b></div>
+   <div class="profile-row"><span>Email address</span><b style="overflow-wrap:anywhere">${escapeHtml(currentUser?.email||'')}</b></div>
+   <div class="profile-row"><span>Display name</span><b>${escapeHtml(currentName||'Not added yet')}</b></div>
    <div class="notice">Profile editing will be added in the next development step.</div></div>`;
  }else{
   const descriptions={
-   portfolio:['Showcase your best photography work.','Create galleries, upload photos and organize your portfolio.'],
    poses:['Find inspiration for every photoshoot.','Browse wedding, birthday, maternity, baby, saree, lehenga, couple and family pose ideas.'],
    bookings:['Keep every shoot organized.','A calendar, booking details and booking status will be added here.'],
    customers:['Keep customer information in one place.','Customer names, contact details and shoot history will be added here.'],
@@ -255,27 +288,8 @@ function showPage(page,button){
   content.innerHTML=`<div class="panel section-page"><h2>${item[0]}</h2><p class="hint">${item[1]}</p><div class="empty"><div style="font-size:30px;color:var(--gold);margin-bottom:10px">✧</div><b style="color:#ddd">Coming in the next stage</b><br>This section is designed in PIXORA. We will connect its working features step by step.</div></div>`;
  }
 }
-async function logout(){
- await pixora.auth.signOut();
- currentUser=null;
- document.getElementById('dashboard').classList.add('hidden');
- document.getElementById('publicSite').classList.remove('hidden');
- document.getElementById('footer').classList.remove('hidden');
- document.getElementById('publicNav').classList.remove('hidden');
- document.getElementById('logoutTop').classList.add('hidden');
- document.getElementById('login').scrollIntoView({behavior:'smooth'});
- setMessage('You have been logged out.');
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-pixora.auth.onAuthStateChange((_event,session)=>{
- if(session?.user){
-  currentUser=session.user;
-  setTimeout(()=>openDashboard(currentUser.user_metadata?.account_type||'photographer'),0);
- }
-});
-(async()=>{
- const {data:{session}}=await pixora.auth.getSession();
- if(session?.user){currentUser=session.user;await openDashboard(currentUser.user_metadata?.account_type||'photographer');}
-})();
-</script>
-</body>
-</html>
+function makeGalleryFolder(name){
+ return nam
