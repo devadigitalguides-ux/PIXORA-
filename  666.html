@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXORA | Photography Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--gold:#d8b76c;--bg:#090909;--panel:#151515;--line:#303030;--muted:#a4a4a4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:#fff}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{height:72px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292929;background:#0b0b0b}
+.logo{font-size:27px;font-weight:bold;letter-spacing:3px;color:var(--gold)}
+nav{display:flex;align-items:center;gap:20px}
+nav a{color:#ddd;text-decoration:none;font-size:14px}
+.gold{color:var(--gold)}
+.hero{text-align:center;padding:90px 20px 75px;background:radial-gradient(ellipse at top,#302719 0%,#090909 65%)}
+.hero h1{font-size:clamp(38px,7vw,70px);line-height:1.15;margin-bottom:20px}
+.hero p,.sub{color:var(--muted);font-size:16px;line-height:1.7;margin-bottom:28px}
+.btn,button.primary{background:var(--gold);color:#111;border:0;padding:13px 20px;border-radius:6px;font-weight:bold;text-decoration:none;display:inline-block}
+.btn.outline,button.outline{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.section{padding:60px 7%;text-align:center}
+.section h2{font-size:30px;margin-bottom:12px}
+.cards,.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;text-align:left}
+.card,.feature{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:12px}
+.card h3,.feature h3{color:var(--gold);margin-bottom:12px}
+.card p,.feature p{color:var(--muted);font-size:14px;line-height:1.7}
+.card button{margin-top:18px}
+.loginbox{max-width:450px;margin:25px auto 0;background:var(--panel);padding:30px;border:1px solid #383838;border-radius:12px}
+.loginbox input,.loginbox select{width:100%;padding:14px;margin:9px 0;background:#090909;border:1px solid #444;color:white;border-radius:6px}
+.loginbox button{width:100%;margin-top:12px}
+#message{margin-top:15px;color:var(--gold);line-height:1.5}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
+.dashboard{min-height:calc(100vh - 72px);display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:#101010;border-right:1px solid var(--line);padding:25px 16px}
+.side-label{font-size:11px;letter-spacing:1.8px;color:#777;margin:8px 12px 14px}
+.side-link{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:8px;background:transparent;color:#ccc;text-align:left;margin:4px 0}
+.side-link.active,.side-link:hover{background:#292216;color:var(--gold)}
+.side-link span{font-size:18px;width:22px;text-align:center}
+.dash-main{padding:32px 4%;min-width:0}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.dash-top h1{font-size:28px;margin-bottom:7px}
+.dash-top p{color:var(--muted);font-size:14px}
+.role-pill{border:1px solid #66552f;color:var(--gold);padding:8px 12px;border-radius:30px;font-size:12px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.stat .label{color:#aaa;font-size:13px}
+.stat .number{font-size:28px;font-weight:bold;margin:12px 0 5px}
+.stat small{color:#777}
+.dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
+.panel h2{font-size:18px;margin-bottom:8px}
+.panel .hint{color:#888;font-size:13px;line-height:1.6}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.quick{background:#0d0d0d;border:1px solid #333;border-radius:9px;padding:17px;text-align:left;color:white}
+.quick b{display:block;color:var(--gold);margin:8px 0}
+.quick small{color:#888;line-height:1.5}
+.empty{border:1px dashed #444;border-radius:9px;padding:24px;text-align:center;color:#888;margin-top:16px;font-size:14px;line-height:1.6}
+.profile-row{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #292929;font-size:14px}
+.profile-row span:first-child{color:#888}
+.section-page{max-width:900px}
+.notice{background:#211c11;border:1px solid #5a4928;color:#dfc98e;border-radius:9px;padding:14px;margin-top:15px;font-size:13px;line-height:1.6}
+.portfolio-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.portfolio-form input{width:100%;min-width:0;padding:13px;background:#090909;border:1px solid #444;color:#fff;border-radius:7px}
+.portfolio-form .full{grid-column:1/-1}
+.portfolio-form input[type=file]{padding:10px}
+.portfolio-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.portfolio-status{color:var(--gold);font-size:13px;line-height:1.5;margin-top:12px;min-height:18px}
+.gallery-block{margin-top:25px}
+.gallery-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.gallery-heading h3{color:var(--gold);font-size:17px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.photo-card{background:#0c0c0c;border:1px solid #333;border-radius:9px;overflow:hidden}
+.photo-card img{width:100%;height:155px;object-fit:cover;display:block;background:#222}
+.photo-card-bottom{padding:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.photo-card-bottom small{color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.delete-photo{border:1px solid #754444;background:transparent;color:#e7a0a0;border-radius:5px;padding:6px 8px;font-size:11px;flex-shrink:0}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-grid{grid-template-columns:1fr}.dashboard{grid-template-columns:190px 1fr}.sidebar{padding:18px 10px}}
+@media(max-width:650px){header{padding:0 4%;height:64px}nav{gap:10px}nav a{font-size:12px}.hero{padding:70px 16px}.section{padding:48px 5%}.dashboard{display:block}.sidebar{display:flex;overflow-x:auto;gap:5px;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.side-label{display:none}.side-link{min-width:max-content;width:auto;padding:10px 12px;font-size:12px;margin:0}.side-link span{font-size:15px}.dash-main{padding:24px 5%}.dash-top h1{font-size:23px}.stats{gap:10px}.stat{padding:15px}.stat .number{font-size:24px}.quick-grid{grid-template-columns:1fr}.loginbox{padding:22px}.portfolio-form{grid-template-columns:1fr}.portfolio-form .full{grid-column:auto}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bk{background:#0c0c0c;border:1px solid #333;border-radius:9px;padding:15px;margin-top:12px;font-size:14px;line-height:1.8}
+.bk a{color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center;font-size:13px}
+.cal div{padding:8px 0;border-radius:6px;background:#0c0c0c}
+.cal .has{background:var(--gold);color:#111;font-weight:bold}
+.portfolio-form label{font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PIXORA.</div>
+ <nav id="publicNav">
+  <a href="#home">Home</a><a href="#services">Explore</a><a href="#login">Login</a>
+ </nav>
+ <button id="logoutTop" class="outline hidden" onclick="logout()">Logout</button>
+</header>
+
+<main id="publicSite">
+ <section class="hero" id="home">
+  <h1>Capture. Create.<br><span class="gold">Connect.</span></h1>
+  <p>One powerful platform for photographers, studios<br>and people who love beautiful memories.</p>
+  <a class="btn" href="#services">Explore PIXORA</a>
+  <a class="btn outline" href="#login">Join PIXORA</a>
+ </section>
+ <section class="section" id="services">
+  <h2>Welcome to <span class="gold">PIXORA</span></h2>
+  <p class="sub">Choose how you want to experience photography.</p>
+  <div class="cards">
+   <div class="card"><h3>Photographers</h3><p>Create your professional portfolio, showcase your work and receive customer enquiries and bookings.</p><button class="primary" onclick="showLogin('Photographer')">Join as Photographer</button></div>
+   <div class="card"><h3>Photography Studios</h3><p>Build your studio profile, display packages, manage bookings and grow your business.</p><button class="primary" onclick="showLogin('Studio')">Join as Studio</button></div>
+   <div class="card"><h3>Customers</h3><p>Discover photographers, explore portfolios and find the right photography service for your event.</p><button class="outline" onclick="showLogin('Customer')">Customer access</button></div>
+  </div>
+ </section>
+ <section class="section">
+  <h2>Everything in <span class="gold">One Place</span></h2>
+  <p class="sub">Tools to manage and explore your photography journey.</p>
+  <div class="features">
+   <div class="feature"><h3>Portfolio</h3><p>Upload and showcase your best photographs.</p></div>
+   <div class="feature"><h3>Pose Library</h3><p>Explore wedding, couple, baby and birthday poses.</p></div>
+   <div class="feature"><h3>Bookings</h3><p>Manage event dates and customer enquiries.</p></div>
+   <div class="feature"><h3>Packages</h3><p>Display photography packages and pricing.</p></div>
+   <div class="feature"><h3>Payments</h3><p>Track advance and balance payments.</p></div>
+   <div class="feature"><h3>Business Reports</h3><p>Monitor expenses, earnings and profits.</p></div>
+  </div>
+ </section>
+ <section class="section" id="login">
+  <h2>Welcome to <span class="gold">PIXORA</span></h2>
+  <p class="sub">Sign in or create your account.</p>
+  <div class="loginbox">
+   <select id="role">
+    <option value="Photographer">Photographer</option>
+    <option value="Studio">Photography Studio</option>
+    <option value="Customer" disabled>Customer (Coming Soon)</option>
+   </select>
+   <input id="email" type="email" placeholder="Email address" autocomplete="email">
+   <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+   <button class="primary" onclick="login()">Login</button>
+   <p style="margin-top:20px;color:#aaa">New to PIXORA?</p>
+   <button class="outline" onclick="signup()">Create Account</button>
+   <p id="message"></p>
+  </div>
+ </section>
+</main>
+
+<main id="dashboard" class="hidden">
+ <div class="dashboard">
+  <aside class="sidebar">
+   <div class="side-label">WORKSPACE</div>
+   <button class="side-link active" data-page="overview" onclick="showPage('overview',this)"><span>⌂</span> Overview</button>
+   <button class="side-link" data-page="portfolio" onclick="showPage('portfolio',this)"><span>▧</span> My Portfolio</button>
+   <button class="side-link" data-page="poses" onclick="showPage('poses',this)"><span>✧</span> Pose Inspiration</button>
+   <button class="side-link" data-page="explore" onclick="showPage('explore',this)"><span>◎</span> Explore Photographers</button>
+   <button class="side-link" data-page="bookings" onclick="showPage('bookings',this)"><span>▦</span> Bookings</button>
+   <button class="side-link" data-page="customers" onclick="showPage('customers',this)"><span>♙</span> Customers</button>
+   <button class="side-link" data-page="finance" onclick="showPage('finance',this)"><span>₹</span> Payments & Expenses</button>
+   <button class="side-link" data-page="profile" onclick="showPage('profile',this)"><span>⚙</span> Profile Settings</button>
+  </aside>
+  <section class="dash-main">
+   <div class="dash-top">
+    <div><h1 id="pageTitle">Overview</h1><p id="welcomeText">Welcome back to your PIXORA workspace.</p></div>
+    <span class="role-pill" id="rolePill">PHOTOGRAPHER</span>
+   </div>
+   <div id="pageContent"></div>
+  </section>
+ </div>
+</main>
+<footer id="footer"><div class="logo">PIXORA.</div><p style="margin-top:12px">Your Photography. Your Platform.</p><p style="margin-top:8px">© 2026 PIXORA. All rights reserved.</p></footer>
+
+<script>
+const SUPABASE_URL = 'https://cpqzmecevuqowbrcsdio.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ufgIY8RaSsJjVvKZmInXVA_KkIj7eJP';
+const pixora = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const PORTFOLIO_BUCKET = 'pixora-portfolio';
+let currentUser = null;
+let currentRole = 'Photographer';
+let currentName = '';
+
+function showLogin(role){
+ if(role === 'Customer'){alert('Customer registration is coming soon.');return;}
+ document.getElementById('role').value=role;
+ document.getElementById('login').scrollIntoView({behavior:'smooth'});
+}
+function setMessage(message){document.getElementById('message').innerText=message;}
+async function signup(){
+ const role=document.getElementById('role').value;
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password){setMessage('Enter your email and password.');return;}
+ if(role==='Customer'){setMessage('Customer registration is coming soon.');return;}
+ setMessage('Creating your account...');
+ const {data,error}=await pixora.auth.signUp({
+  email,password,
+  options:{data:{account_type:role.toLowerCase()},emailRedirectTo:'https://devadigitalguides-ux.github.io/PIXORA-/'}
+ });
+ if(error){setMessage(error.message);return;}
+ setMessage(data.session?'Account created. You can now log in.':'Account created. Please check your email for confirmation.');
+}
+async function login(){
+ const role=document.getElementById('role').value;
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email||!password){setMessage('Enter your email and password.');return;}
+ setMessage('Signing in...');
+ const {data,error}=await pixora.auth.signInWithPassword({email,password});
+ if(error){setMessage(error.message);return;}
+ currentUser=data.user;
+ await openDashboard(role);
+}
+async function openDashboard(selectedRole){
+ if(!currentUser){
+  const {data}=await pixora.auth.getUser();
+  currentUser=data.user;
+ }
+ if(!currentUser)return;
+ let accountRole=currentUser.user_metadata?.account_type||selectedRole.toLowerCase();
+ let displayName=currentUser.user_metadata?.display_name||'';
+ const {data:profile}=await pixora.from('profiles').select('account_type,display_name').eq('id',currentUser.id).maybeSingle();
+ if(profile){accountRole=profile.account_type||accountRole;displayName=profile.display_name||displayName;}
+ currentRole=accountRole==='studio'?'Photography Studio':'Photographer';
+ currentName=displayName;
+ document.getElementById('publicSite').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ document.getElementById('footer').classList.add('hidden');
+ document.getElementById('publicNav').classList.add('hidden');
+ document.getElementById('logoutTop').classList.remove('hidden');
+ document.getElementById('rolePill').innerText=currentRole.toUpperCase();
+ document.getElementById('welcomeText').innerText='Welcome back'+(currentName?' '+currentName:'')+'. Here is your workspace at a glance.';
+ showPage('overview',document.querySelector('[data-page="overview"]'));
+ window.scrollTo(0,0);
+}
+function showPage(page,button){
+ document.querySelectorAll('.side-link').forEach(el=>el.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const titleMap={overview:'Overview',portfolio:'My Portfolio',poses:'Pose Inspiration',explore:'Explore Photographers',bookings:'Bookings',customers:'Customers',finance:'Payments & Expenses',profile:'Profile Settings'};
+ document.getElementById('pageTitle').innerText=titleMap[page]||'Overview';
+ const content=document.getElementById('pageContent');
+ if(page==='overview'){
+  content.innerHTML=`
+   <div class="stats">
+    <div class="stat"><div class="label">Total Bookings</div><div class="number" id="stB">…</div><small>Bookings will appear here</small></div>
+    <div class="stat"><div class="label">Total Customers</div><div class="number" id="stC">…</div><small>Your customer list</small></div>
+    <div class="stat"><div class="label">Total Earnings</div><div class="number" id="stE">…</div><small>Payments received</small></div>
+    <div class="stat"><div class="label">Pending Payments</div><div class="number" id="stP">…</div><small>Balance to collect</small></div>
+   </div>
+   <div class="dash-grid">
+    <div class="panel"><h2>Quick Actions</h2><p class="hint">Start building your photography workspace.</p>
+     <div class="quick-grid">
+      <button class="quick" onclick="showPage('portfolio',document.querySelector('[data-page=portfolio]'))">▧<b>Build My Portfolio</b><small>Organize and showcase your work.</small></button>
+      <button class="quick" onclick="showPage('poses',document.querySelector('[data-page=poses]'))">✧<b>Explore Poses</b><small>Find inspiration for your next shoot.</small></button>
+      <button class="quick" onclick="showPage('bookings',document.querySelector('[data-page=bookings]'))">▦<b>Manage Bookings</b><small>Keep track of upcoming events.</small></button>
+      <button class="quick" onclick="showPage('finance',document.querySelector('[data-page=finance]'))">₹<b>Track Finances</b><small>View income and expenses.</small></button>
+     </div>
+    </div>
+    <div class="panel"><h2>Workspace Profile</h2><p class="hint">Your account is signed in and ready to set up.</p>
+     <div class="profile-row"><span>Account type</span><b>${escapeHtml(currentRole)}</b></div>
+     <div class="profile-row"><span>Email</span><b style="max-width:60%;overflow-wrap:anywhere">${escapeHtml(currentUser.email||'')}</b></div>
+     <div class="profile-row"><span>Portfolio</span><b>Open to view</b></div>
+     <div class="notice">Your portfolio uploads are stored securely under your signed-in account.</div>
+    </div>
+   </div>`;
+  loadStats();
+ }else if(page==='portfolio'){
+  content.innerHTML=`
+   <div class="panel section-page">
+    <h2>Build Your Portfolio</h2>
+    <p class="hint">Create a gallery and upload your best photography work. Only your account can manage these uploads.</p>
+    <div class="portfolio-form">
+     <input id="galleryName" type="text" maxlength="50" placeholder="Gallery name (e.g. Wedding)">
+     <input id="portfolioFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+     <div class="full portfolio-actions">
+      <button class="primary" id="uploadPortfolioBtn" onclick="uploadPortfolioPhotos()">Upload Photos</button>
+      <button class="outline" onclick="loadPortfolio()">Refresh Portfolio</button>
+     </div>
+    </div>
+    <p class="hint" style="margin-top:10px">JPG, PNG or WEBP · Maximum 10 MB per photo · You can select multiple photos.</p>
+    <div id="portfolioStatus" class="portfolio-status" aria-live="polite"></div>
+    <div id="portfolioGalleries"><div class="empty">Loading your portfolio...</div></div>
+   </div>`;
+  loadPortfolio();
+ }else if(page==='bookings'){
+  renderBookings(content);
+ }else if(page==='finance'){
+  renderFinance(content);
+ }else if(page==='profile'){
+  content.innerHTML=`<div class="panel section-page"><h2>Profile Settings</h2><p class="hint">Your PIXORA account information.</p>
+   <div class="profile-row"><span>Account type</span><b>${escapeHtml(currentRole)}</b></div>
+   <div class="profile-row"><span>Email address</span><b style="overflow-wrap:anywhere">${escapeHtml(currentUser?.email||'')}</b></div>
+   <div class="profile-row"><span>Display name</span><b>${escapeHtml(currentName||'Not added yet')}</b></div>
+   <button class="primary" id="switchBtn" style="margin-top:18px" onclick="switchAccountType()">Switch to ${currentRole==='Photographer'?'Photography Studio':'Photographer'}</button>
+   <div id="switchStatus" class="portfolio-status"></div>
+   <div class="notice">Your account, photos and bookings stay the same when you switch.</div></div><div class="panel section-page" id="pub">Loading...</div>`;
+  loadPublicProfile();
+ }else if(page==='customers'){
+  renderCustomers(content);
+ }else if(page==='explore'){
+  renderExplore(content);
+ }else if(page==='poses'){
+  renderPoses(content);
+ }
+}
+
+async function switchAccountType(){
+ const next=currentRole==='Photographer'?'studio':'photographer';
+ const status=document.getElementById('switchStatus'),btn=document.getElementById('switchBtn');
+ btn.disabled=true;status.innerText='Saving...';
+ const {data,error}=await pixora.auth.updateUser({data:{account_type:next}});
+ if(error){status.innerText=error.message;btn.disabled=false;return;}
+ currentUser=data.user;
+ await pixora.from('profiles').update({account_type:next}).eq('id',currentUser.id);
+ const {data:p}=await pixora.from('profiles').select('account_type').eq('id',currentUser.id).maybeSingle();
+ if(p&&p.account_type&&p.account_type!==next){status.innerText='Could not update your profile table. Account type not changed.';btn.disabled=false;return;}
+ currentRole=next==='studio'?'Photography Studio':'Photographer';
+ document.getElementById('rolePill').innerText=currentRole.toUpperCase();
+ showPage('profile',document.querySelector('[data-page=profile]'));
+}
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const niceDate=d=>d.split('-').reverse().join('-');
+let bookings=[],calMonth=today().slice(0,7),editId=null;
+async function fetchBookings(){
+ const {data,error}=await pixora.from('pixora_bookings').select('*,pixora_payments(*)').eq('user_id',currentUser.id).order('event_date');
+ if(error)throw error;
+ bookings=data.map(b=>{
+  const pays=b.pixora_payments.sort((x,y)=>x.paid_on.localeCompare(y.paid_on));
+  const paid=pays.reduce((t,p)=>t+Number(p.amount),0);
+  const advance=pays.filter(p=>p.kind==='Advance').reduce((t,p)=>t+Number(p.amount),0);
+  return {...b,pays,paid,advance,pending:Number(b.amount)-paid};
+ });
+}
+const sum=(list,key)=>list.reduce((t,x)=>t+Number(x[key]),0);
+async function loadStats(){
+ try{await fetchBookings();}catch(e){return;}
+ if(!document.getElementById('stB'))return;
+ document.getElementById('stB').innerText=bookings.length;
+ const {data:c}=await pixora.from('pixora_customers').select('phone');
+ if(!document.getElementById('stC'))return;
+ document.getElementById('stC').innerText=new Set([...bookings,...(c||[])].map(b=>phoneKey(b.phone))).size;
+ document.getElementById('stE').innerText=money(sum(bookings,'paid'));
+ document.getElementById('stP').innerText=money(sum(bookings,'pending'));
+}
+function renderBookings(content){
+ editId=null;
+ content.innerHTML=`<div class="panel section-page"><h2 id="bTitle">Add Booking</h2>
+  <div class="portfolio-form">
+   <input id="bName" placeholder="Customer name">
+   <input id="bPhone" type="tel" placeholder="Phone number">
+   <label>Event date<input id="bDate" type="date"></label>
+   <label>Event time<input id="bTime" type="time"></label>
+   <input id="bAmount" type="number" min="1" placeholder="Booking amount ₹">
+   <input id="bAdvance" type="number" min="0" placeholder="Advance received ₹">
+   <button class="primary full" id="bSave" onclick="saveBooking()">Save Booking</button>
+   <button class="outline full hidden" id="bCancel" style="padding:12px;border-radius:6px" onclick="showPage('bookings',document.querySelector('[data-page=bookings]'))">Cancel Edit</button>
+  </div><div id="bStatus" class="portfolio-status"></div></div>
+  <div class="panel section-page"><h2>Calendar</h2><div class="portfolio-form"><input type="month" value="${calMonth}" onchange="if(this.value){calMonth=this.value;drawCalendar()}"></div><div id="calendar"></div></div>
+  <div class="panel section-page"><h2>All Bookings</h2><div id="bList"><p class="hint">Loading...</p></div></div>`;
+ refreshBookings();
+}
+async function refreshBookings(){
+ const box=document.getElementById('bList');if(!box)return;
+ try{await fetchBookings();}catch(e){box.innerHTML='<div class="empty">'+escapeHtml(e.message)+'</div>';return;}
+ drawCalendar();
+ box.innerHTML=bookings.map(b=>`<div class="bk"><b class="gold">${escapeHtml(b.customer_name)}</b><br>
+  <a href="tel:${escapeHtml(b.phone)}">${escapeHtml(b.phone)}</a><br>
+  ${niceDate(b.event_date)} ${b.event_time?b.event_time.slice(0,5):''}<br>
+  Amount ${money(b.amount)} · Advance ${money(b.advance)}<br>Received ${money(b.paid)} · <b>Pending ${money(b.pending)}</b>
+  ${b.pays.map(p=>`<div class="hint">${niceDate(p.paid_on)}: ${escapeHtml(p.kind)} ${money(p.amount)}</div>`).join('')}
+  <div class="portfolio-actions">${b.pending>0?`<button class="primary" onclick="addPayment('${b.id}')">Add Payment</button>`:''}<button class="outline" style="padding:12px;border-radius:6px" onclick="editBooking('${b.id}')">Edit</button><button class="delete-photo" style="padding:12px" onclick="deleteBooking('${b.id}')">Delete</button></div></div>`).join('')||'<div class="empty">No bookings yet.</div>';
+}
+function drawCalendar(){
+ const box=document.getElementById('calendar');if(!box)return;
+ const [y,m]=calMonth.split('-').map(Number);
+ let html='<div class="cal">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<div>'+d+'</div>').join('')+'<span></span>'.repeat(new Date(y,m-1,1).getDay());
+ for(let d=1;d<=new Date(y,m,0).getDate();d++){
+  const key=calMonth+'-'+String(d).padStart(2,'0');
+  html+='<div class="'+(bookings.some(b=>b.event_date===key)?'has':'')+'">'+d+'</div>';
+ }
+ const list=bookings.filter(b=>b.event_date.startsWith(calMonth));
+ box.innerHTML=html+'</div>'+(list.map(b=>'<div class="profile-row"><span>'+niceDate(b.event_date)+'</span><b>'+escapeHtml(b.customer_name)+'</b></div>').join('')||'<p class="hint" style="margin-top:10px">No events this month.</p>');
+}
+async function saveBooking(){
+ const v=id=>document.getElementById(id).value.trim();
+ const status=document.getElementById('bStatus'),btn=document.getElementById('bSave');
+ const amount=Number(v('bAmount')),advance=Number(v('bAdvance')||0);
+ if(!v('bName')||!v('bPhone')||!v('bDate')||!(amount>0)){status.innerText='Fill name, phone, date and amount.';return;}
+ if(advance<0||advance>amount){status.innerText='Advance must be between 0 and the booking amount.';return;}
+ const old=bookings.find(b=>b.id===editId);
+ if(old&&amount<old.paid-old.advance+advance){status.innerText='Amount is less than the money already received.';return;}
+ if(bookings.some(b=>b.id!==editId&&b.event_date===v('bDate'))&&!confirm('You already have a booking on this date. Save anyway?'))return;
+ btn.disabled=true;status.innerText='Saving...';
+ if(old){await updateBooking(old,{customer_name:v('bName'),phone:v('bPhone'),event_date:v('bDate'),event_time:v('bTime')||null,amount},advance);return;}
+ const {data,error}=await pixora.from('pixora_bookings').insert({user_id:currentUser.id,customer_name:v('bName'),phone:v('bPhone'),event_date:v('bDate'),event_time:v('bTime')||null,amount}).select().single();
+ if(error){status.innerText=error.message;btn.disabled=false;return;}
+ if(advance>0){
+  const {error:e2}=await pixora.from('pixora_payments').insert({booking_id:data.id,user_id:currentUser.id,amount:advance,paid_on:today(),kind:'Advance'});
+  if(e2){await pixora.from('pixora_bookings').delete().eq('id',data.id);status.innerText=e2.message;btn.disabled=false;return;}
+ }
+ ['bName','bPhone','bDate','bTime','bAmount','bAdvance'].forEach(id=>document.getElementById(id).value='');
+ status.innerText='Booking saved.';btn.disabled=false;
+ calMonth=data.event_date.slice(0,7);
+ refreshBookings();
+}
+function editBooking(id){
+ const b=bookings.find(x=>x.id===id);
+ editId=id;
+ const set=(k,val)=>document.getElementById(k).value=val;
+ set('bName',b.customer_name);set('bPhone',b.phone);set('bDate',b.event_date);set('bTime',b.event_time?b.event_time.slice(0,5):'');set('bAmount',Number(b.amount));set('bAdvance',b.advance);
+ document.getElementById('bTitle').innerText='Edit Booking';
+ document.getElementById('bSave').innerText='Update Booking';
+ document.getElementById('bCancel').classList.remove('hidden');
+ document.getElementById('bStatus').innerText='';
+ document.getElementById('bTitle').scrollIntoView({behavior:'smooth'});
+}
+async function updateBooking(old,values,advance){
+ const status=document.getElementById('bStatus'),btn=document.getElementById('bSave');
+ let {error}=await pixora.from('pixora_bookings').update(values).eq('id',old.id);
+ if(!error&&advance!==old.advance){
+  const row=old.pays.find(p=>p.kind==='Advance');
+  const table=()=>pixora.from('pixora_payments');
+  ({error}=row
+   ?(advance>0?await table().update({amount:advance}).eq('id',row.id):await table().delete().eq('id',row.id))
+   :await table().insert({booking_id:old.id,user_id:currentUser.id,amount:advance,paid_on:today(),kind:'Advance'}));
+ }
+ if(error){status.innerText=error.message;btn.disabled=false;return;}
+ calMonth=values.event_date.slice(0,7);
+ showPage('bookings',document.querySelector('[data-page=bookings]'));
+ window.scrollTo(0,0);
+ document.getElementById('bStatus').innerText='Booking updated.';
+}
+async function addPayment(id){
+ const b=bookings.find(x=>x.id===id);
+ const answer=prompt('Amount received today (pending '+money(b.pending)+')');
+ if(answer===null)return;
+ const amount=Number(answer);
+ if(!(amount>0)||amount>b.pending){alert('Enter an amount up to the pending balance.');return;}
+ const {error}=await pixora.from('pixora_payments').insert({booking_id:id,user_id:currentUser.id,amount,paid_on:today()});
+ if(error){alert(error.message);return;}
+ refreshBookings();
+}
+async function deleteBooking(id){
+ if(!confirm('Delete this booking and its payment history?'))return;
+ const {error}=await pixora.from('pixora_bookings').delete().eq('id',id);
+ if(error){alert(error.message);return;}
+ refreshBookings();
+}
+async function renderFinance(content){
+ content.innerHTML='<div class="panel section-page" id="fin"><p class="hint">Loading...</p></div>';
+ let failed;
+ try{await fetchBookings();}catch(e){failed=e.message;}
+ const box=document.getElementById('fin');if(!box)return;
+ if(failed){box.innerHTML='<div class="empty">'+escapeHtml(failed)+'</div>';return;}
+ const pays=bookings.flatMap(b=>b.pays.map(p=>({...p,name:b.customer_name}))).sort((a,b)=>b.paid_on.localeCompare(a.paid_on));
+ const row=(a,b)=>`<div class="profile-row"><span>${a}</span><b>${b}</b></div>`;
+ const group=len=>{const g={};pays.forEach(p=>{const k=p.paid_on.slice(0,len);g[k]=(g[k]||0)+Number(p.amount);});return Object.entries(g).map(([k,n])=>row(niceDate(k),money(n))).join('')||'<p class="hint">No payments yet.</p>';};
+ const total=list=>money(sum(list,'amount'));
+ box.innerHTML='<h2>Summary</h2>'+row('Today',total(pays.filter(p=>p.paid_on===today())))+row('This month',total(pays.filter(p=>p.paid_on.startsWith(today().slice(0,7)))))+row('Total received',total(pays))+row('Total advances',money(sum(bookings,'advance')))+row('Pending balance',money(sum(bookings,'pending')))
+  +'<h2 style="margin-top:25px">Daily earnings</h2>'+group(10)+'<h2 style="margin-top:25px">Monthly earnings</h2>'+group(7)
+  +'<h2 style="margin-top:25px">Payment history by booking</h2>'+bookings.filter(b=>b.pays.length).map(b=>'<div class="bk"><b class="gold">'+escapeHtml(b.customer_name)+'</b> · '+niceDate(b.event_date)+b.pays.map(p=>row(niceDate(p.paid_on)+' '+escapeHtml(p.kind),money(p.amount))).join('')+row('Pending',money(b.pending))+'</div>').join('')
+  ;
+ addExpenseSection(box);
+}
+const phoneKey=p=>p.replace(/\D/g,'').slice(-10);
+async function removeRow(table,id,again){
+ if(!confirm('Delete this?'))return;
+ const {error}=await pixora.from(table).delete().eq('id',id);
+ if(error){alert(error.message);return;}
+ showPage(again,document.querySelector('[data-page='+again+']'));
+}
+async function renderCustomers(content){
+ content.innerHTML=`<div class="panel section-page"><h2>Add Customer</h2><div class="portfolio-form"><input id="cName" placeholder="Name"><input id="cPhone" type="tel" placeholder="Phone"><input id="cNote" class="full" placeholder="Note (optional)"><button class="primary full" onclick="saveCustomer()">Save Customer</button></div></div><div class="panel section-page" id="cList">Loading...</div>`;
+ const box=document.getElementById('cList');
+ const {data,error}=await pixora.from('pixora_customers').select('*');
+ try{await fetchBookings();}catch(e){box.innerText=e.message;return;}
+ if(error){box.innerText=error.message;return;}
+ const all={};
+ bookings.forEach(b=>{const k=phoneKey(b.phone);all[k]=all[k]||{name:b.customer_name,phone:b.phone,shoots:[]};all[k].shoots.push(niceDate(b.event_date));});
+ data.forEach(c=>{const k=phoneKey(c.phone);all[k]={shoots:[],...all[k],name:c.name,phone:c.phone,note:c.note,id:c.id};});
+ box.innerHTML='<h2>Customers</h2>'+(Object.values(all).map(c=>`<div class="bk"><b class="gold">${escapeHtml(c.name)}</b><br><a href="tel:${escapeHtml(c.phone)}">${escapeHtml(c.phone)}</a><br>Shoots: ${c.shoots.join(', ')||'None yet'}<div class="hint">${escapeHtml(c.note||'')}</div>${c.id?`<button class="delete-photo" onclick="removeRow('pixora_customers','${c.id}','customers')">Delete saved details</button>`:''}</div>`).join('')||'<p class="hint">No customers yet.</p>');
+}
+async function saveCustomer(){
+ const v=id=>document.getElementById(id).value.trim();
+ if(!v('cName')||!v('cPhone')){alert('Enter name and phone.');return;}
+ const {error}=await pixora.from('pixora_customers').upsert({user_id:currentUser.id,name:v('cName'),phone:v('cPhone'),note:v('cNote')},{onConflict:'user_id,phone'});
+ if(error){alert(error.message);return;}
+ showPage('customers',document.querySelector('[data-page=customers]'));
+}
+async function addExpenseSection(box){
+ const {data,error}=await pixora.from('pixora_expenses').select('*').order('spent_on',{ascending:false});
+ if(error){box.insertAdjacentHTML('beforeend','<div class="empty">'+escapeHtml(error.message)+'</div>');return;}
+ const months={};
+ const add=(d,k,n)=>{const m=d.slice(0,7);months[m]=months[m]||{in:0,out:0};months[m][k]+=Number(n);};
+ bookings.forEach(b=>b.pays.forEach(p=>add(p.paid_on,'in',p.amount)));
+ data.forEach(x=>add(x.spent_on,'out',x.amount));
+ const line=(name,m)=>`<div class="bk"><b>${name}</b><br>Income ${money(m.in)} · Expense ${money(m.out)}<br><b class="gold">${m.in>=m.out?'Profit':'Loss'} ${money(Math.abs(m.in-m.out))}</b></div>`;
+ const total={in:sum(bookings,'paid'),out:sum(data,'amount')};
+ box.insertAdjacentHTML('beforeend',`<h2 style="margin-top:25px">Add Expense</h2><div class="portfolio-form"><input id="xTitle" placeholder="What for? (travel, rent...)"><input id="xAmount" type="number" min="1" placeholder="Amount ₹"><input id="xDate" type="date" value="${today()}"><button class="primary" onclick="saveExpense()">Save Expense</button></div>
+  ${data.map(x=>`<div class="profile-row"><span>${niceDate(x.spent_on)} ${escapeHtml(x.title)}</span><b>${money(x.amount)} <button class="delete-photo" onclick="removeRow('pixora_expenses','${x.id}','finance')">✕</button></b></div>`).join('')}
+  <h2 style="margin-top:25px">Profit / Loss</h2>${line('Total',total)}${Object.keys(months).sort().reverse().map(m=>line(niceDate(m),months[m])).join('')}`);
+}
+async function saveExpense(){
+ const v=id=>document.getElementById(id).value.trim();
+ if(!v('xTitle')||!(Number(v('xAmount'))>0)||!v('xDate')){alert('Fill all expense fields.');return;}
+ const {error}=await pixora.from('pixora_expenses').insert({user_id:currentUser.id,title:v('xTitle'),amount:Number(v('xAmount')),spent_on:v('xDate')});
+ if(error){alert(error.message);return;}
+ showPage('finance',document.querySelector('[data-page=finance]'));
+}
+const POSES={Wedding:['Forehead touch with eyes closed','Walking hand in hand, looking at each other'],Couple:['Back hug, both looking away','Twirl with a candid laugh'],Birthday:['Blowing candles, close-up','Parents kissing the child on both cheeks'],Maternity:['Side profile, hands on bump','Partner hugging from behind, hands on bump'],Baby:['Tiny feet held in parents’ hands','Sleeping baby on a soft wrap, top view'],Saree:['Looking over the shoulder, pallu flowing','Seated on steps, pleats spread'],Lehenga:['Twirl with flared skirt','Holding dupatta above the head'],Family:['Everyone walking together, candid','Grandparents seated, family around them']};
+let favs=new Set(),poseTab='Wedding';
+async function renderPoses(content){
+ const {data,error}=await pixora.from('pixora_favourites').select('pose');
+ if(document.getElementById('pageTitle').innerText!=='Pose Inspiration')return;
+ if(error){content.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return;}
+ favs=new Set(data.map(f=>f.pose));
+ drawPoses();
+}
+function drawPoses(){
+ const list=poseTab==='Favourites'?[...favs]:POSES[poseTab];
+ const box=document.getElementById('pageContent');
+ box.innerHTML='<div class="panel section-page"><div class="portfolio-actions">'+[...Object.keys(POSES),'Favourites'].map(t=>`<button class="${t===poseTab?'primary':'outline'}" style="padding:8px 12px;border-radius:6px" onclick="poseTab='${t}';drawPoses()">${t}</button>`).join('')+'</div></div>';
+ list.forEach(pose=>{
+  const card=document.createElement('div');card.className='bk';
+  const q=Object.keys(POSES).find(k=>POSES[k].includes(pose))||'';
+  card.innerHTML=`<b>${escapeHtml(pose)}</b><br><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q+' photography pose '+pose)}">See photo ideas</a><br><button class="outline" style="padding:8px 12px;border-radius:6px">${favs.has(pose)?'★ Favourite':'☆ Add favourite'}</button>`;
+  card.querySelector('button').onclick=()=>toggleFav(pose);
+  box.firstChild.appendChild(card);
+ });
+ if(!list.length)box.firstChild.insertAdjacentHTML('beforeend','<p class="hint">No favourites yet.</p>');
+}
+async function toggleFav(pose){
+ const t=pixora.from('pixora_favourites');
+ const {error}=favs.has(pose)?await t.delete().eq('pose',pose).eq('user_id',currentUser.id):await t.insert({user_id:currentUser.id,pose});
+ if(error){alert(error.message);return;}
+ favs.has(pose)?favs.delete(pose):favs.add(pose);
+ drawPoses();
+}
+let myProfile=null,shots=[],photoFavs=new Set(),requests=[],exploreTab='Photos';
+async function loadPublicProfile(){
+ const {data,error}=await pixora.from('pixora_profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
+ const box=document.getElementById('pub');if(!box)return;
+ if(error){box.innerText=error.message;return;}
+ const d=data||{};
+ box.innerHTML=`<h2>My Public Profile</h2><div class="portfolio-form"><input id="pStudio" placeholder="Studio name" value="${escapeHtml(d.studio_name||'')}"><input id="pName" placeholder="Photographer name" value="${escapeHtml(d.photographer_name||'')}"><input id="pCity" class="full" placeholder="City" value="${escapeHtml(d.city||'')}"><input id="pPhone" type="tel" class="full" placeholder="My phone number (shared only when you accept a request)" value="${escapeHtml(currentUser.user_metadata?.contact_phone||'')}"><label class="full"><input id="pOn" type="checkbox" style="width:auto" ${d.published?'checked':''}> Publish: show my name and all portfolio photos to other PIXORA users</label><button class="primary full" onclick="savePublicProfile()">Save Profile</button></div><div id="pStatus" class="portfolio-status"></div>`;
+}
+async function savePublicProfile(){
+ const v=id=>document.getElementById(id).value.trim();
+ const status=document.getElementById('pStatus');
+ if(!v('pName')){status.innerText='Enter the photographer name.';return;}
+ const {error}=await pixora.from('pixora_profiles').upsert({user_id:currentUser.id,studio_name:v('pStudio'),photographer_name:v('pName'),city:v('pCity'),published:document.getElementById('pOn').checked});
+ if(error){status.innerText=error.message;return;}
+ const {data,error:phoneError}=await pixora.auth.updateUser({data:{contact_phone:v('pPhone')}});
+ if(data?.user)currentUser=data.user;
+ status.innerText=phoneError?phoneError.message:'Profile saved.';
+}
+const fullName=x=>[x.studio_name,x.photographer_name].filter(Boolean).join(' · ');
+async function renderExplore(content){
+ content.innerHTML='<div class="panel">Loading...</div>';
+ const [a,b,c,d]=await Promise.all([pixora.rpc('pixora_explore'),pixora.from('pixora_photo_favs').select('path'),pixora.from('pixora_requests').select('*'),pixora.from('pixora_profiles').select('*').eq('user_id',currentUser.id).maybeSingle()]);
+ if(document.getElementById('pageTitle').innerText!=='Explore Photographers')return;
+ const error=a.error||b.error||c.error||d.error;
+ if(error){content.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return;}
+ shots=a.data;photoFavs=new Set(b.data.map(x=>x.path));requests=c.data;myProfile=d.data;
+ drawExplore();
+}
+function drawExplore(){
+ const box=document.getElementById('pageContent');
+ box.innerHTML='<div class="portfolio-actions" style="margin-bottom:15px">'+['Photos','Favourites','Requests'].map(t=>`<button class="${t===exploreTab?'primary':'outline'}" style="padding:10px 14px;border-radius:6px" onclick="exploreTab='${t}';drawExplore()">${t}</button>`).join('')+'</div><div id="exList"></div>';
+ const list=document.getElementById('exList');
+ if(exploreTab==='Requests'){
+  list.innerHTML=requests.map(r=>{
+   const mine=r.from_id===currentUser.id;
+   return `<div class="bk"><b class="gold">${mine?'To: '+escapeHtml(r.to_name):'From: '+escapeHtml(r.from_name)}</b><br>${escapeHtml(r.message)}<br>Status: ${escapeHtml(r.status)}${r.phone?`<br><a href="tel:${escapeHtml(r.phone)}">Call ${escapeHtml(r.phone)}</a>`:''}${!mine&&r.status==='pending'?`<div class="portfolio-actions"><button class="primary" onclick="answerRequest('${r.id}',true)">Share my number</button><button class="outline" style="padding:12px;border-radius:6px" onclick="answerRequest('${r.id}',false)">Decline</button></div>`:''}</div>`;
+  }).join('')||'<div class="empty">No requests yet.</div>';
+  return;
+ }
+ const show=shots.filter(x=>exploreTab==='Photos'?x.owner!==currentUser.id:photoFavs.has(x.path));
+ if(!show.length){list.innerHTML='<div class="empty">No photos here yet.</div>';return;}
+ list.className='photo-grid';
+ show.forEach(x=>{
+  const url=escapeHtml(pixora.storage.from(PORTFOLIO_BUCKET).getPublicUrl(x.path).data.publicUrl);
+  const card=document.createElement('div');card.className='photo-card';
+  card.innerHTML=`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" loading="lazy" alt="Portfolio photo"></a><div style="padding:9px;font-size:12px"><b class="gold">${escapeHtml(fullName(x))}</b><br>${escapeHtml(x.city||'')}<br><button class="outline" style="padding:8px;border-radius:5px;margin-top:6px">${photoFavs.has(x.path)?'★ Saved':'☆ Favourite'}</button> <button class="primary" style="padding:8px;margin-top:6px">Ask number</button></div>`;
+  const [fav,ask]=card.querySelectorAll('button');
+  fav.onclick=()=>togglePhotoFav(x.path);
+  ask.onclick=()=>askNumber(x);
+  list.appendChild(card);
+ });
+}
+async function togglePhotoFav(path){
+ const t=pixora.from('pixora_photo_favs'),had=photoFavs.has(path);
+ const {error}=had?await t.delete().eq('path',path).eq('user_id',currentUser.id):await t.insert({user_id:currentUser.id,path});
+ if(error){alert(error.message);return;}
+ had?photoFavs.delete(path):photoFavs.add(path);
+ drawExplore();
+}
+async function askNumber(x){
+ if(!myProfile){alert('First save your name in Profile Settings.');return;}
+ if(requests.some(r=>r.from_id===currentUser.id&&r.to_id===x.owner)){alert('Already requested. Check the Requests tab.');return;}
+ const message=prompt('Message to '+fullName(x),'Hi, please share your phone number.');
+ if(!message||!message.trim())return;
+ const {data,error}=await pixora.from('pixora_requests').insert({from_id:currentUser.id,to_id:x.owner,from_name:fullName(myProfile),to_name:fullName(x),message:message.trim()}).select().single();
+ if(error){alert(error.message);return;}
+ requests.push(data);alert('Request sent.');
+}
+async function answerRequest(id,share){
+ let phone=null;
+ if(share){phone=(prompt('Phone number to share',currentUser.user_metadata?.contact_phone||'')||'').trim();if(!phone)return;}
+ const {error}=await pixora.from('pixora_requests').update({status:share?'shared':'declined',phone}).eq('id',id);
+ if(error){alert(error.message);return;}
+ showPage('explore',document.querySelector('[data-page=explore]'));
+}
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function makeGalleryFolder(name){
+ return name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45);
+}
+async function uploadPortfolioPhotos(){
+ const nameInput=document.getElementById('galleryName');
+ const fileInput=document.getElementById('portfolioFiles');
+ const status=document.getElementById('portfolioStatus');
+ const uploadButton=document.getElementById('uploadPortfolioBtn');
+ if(!currentUser){status.innerText='Please log in again before uploading.';return;}
+ const galleryName=nameInput.value.trim();
+ const files=Array.from(fileInput.files||[]);
+ if(!galleryName){status.innerText='Enter a gallery name first.';return;}
+ if(!files.length){status.innerText='Choose at least one photo.';return;}
+ const folder=makeGalleryFolder(galleryName);
+ if(!folder){status.innerText='Please enter a gallery name using letters or numbers.';return;}
+ const allowed=['image/jpeg','image/png','image/webp'];
+ const invalid=files.find(file=>!allowed.includes(file.type)||file.size>10*1024*1024);
+ if(invalid){status.innerText='Only JPG, PNG or WEBP photos up to 10 MB each are allowed. Check: '+invalid.name;return;}
+ uploadButton.disabled=true;
+ status.innerText='Uploading '+files.length+' photo(s)... Please keep this page open.';
+ let uploaded=0;
+ for(const file of files){
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const unique=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2);
+  const path=currentUser.id+'/'+folder+'/'+unique+'-'+safeName;
+  const {error}=await pixora.storage.from(PORTFOLIO_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+  if(error){
+   status.innerText='Uploaded '+uploaded+' of '+files.length+'. Error: '+error.message;
+   uploadButton.disabled=false;
+   await loadPortfolio();
+   return;
+  }
+  uploaded++;
+ }
+ status.innerText='Successfully uploaded '+uploaded+' photo(s) to '+galleryName+'.';
+ fileInput.value='';
+ await loadPortfolio();
+ uploadButton.disabled=false;
+}
+async function loadPortfolio(){
+ const galleryContainer=document.getElementById('portfolioGalleries');
+ if(!galleryContainer||!currentUser)return;
+ galleryContainer.innerHTML='<div class="empty">Loading your portfolio...</div>';
+ const root=currentUser.id;
+ const {data:folders,error}=await pixora.storage.from(PORTFOLIO_BUCKET).list(root,{limit:100,sortBy:{column:'name',order:'asc'}});
+ if(error){galleryContainer.innerHTML='<div class="empty">Could not load portfolio: '+escapeHtml(error.message)+'</div>';return;}
+ const galleryFolders=(folders||[]).filter(item=>item.id===null||item.metadata===null);
+ if(!galleryFolders.length){galleryContainer.innerHTML='<div class="empty">Your portfolio is empty. Enter a gallery name, choose photos and tap Upload Photos to get started.</div>';return;}
+ let html='';
+ for(const folder of galleryFolders){
+  const folderPath=root+'/'+folder.name;
+  const {data:files,error:fileError}=await pixora.storage.from(PORTFOLIO_BUCKET).list(folderPath,{limit:100,sortBy:{column:'created_at',order:'desc'}});
+  if(fileError){html+='<div class="empty">Could not load '+escapeHtml(folder.name)+': '+escapeHtml(fileError.message)+'</div>';continue;}
+  const photos=(files||[]).filter(file=>file.id!==null&&file.metadata);
+  if(!photos.length)continue;
+  const galleryTitle=folder.name.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  html+='<div class="gallery-block"><div class="gallery-heading"><h3>'+escapeHtml(galleryTitle)+'</h3><span class="hint">'+photos.length+' photo(s)</span></div><div class="photo-grid">';
+  for(const photo of photos){
+   const path=folderPath+'/'+photo.name;
+   const {data:{publicUrl}}=pixora.storage.from(PORTFOLIO_BUCKET).getPublicUrl(path);
+   html+='<div class="photo-card"><a href="'+escapeHtml(publicUrl)+'" target="_blank" rel="noopener"><img src="'+escapeHtml(publicUrl)+'" alt="'+escapeHtml(photo.name)+'" loading="lazy"></a><div class="photo-card-bottom"><small title="'+escapeHtml(photo.name)+'">'+escapeHtml(photo.name)+'</small><button class="delete-photo" data-path="'+escapeHtml(path)+'" onclick="deletePortfolioPhoto(this.dataset.path)">Delete</button></div></div>';
+  }
+  html+='</div></div>';
+ }
+ galleryContainer.innerHTML=html||'<div class="empty">No photos found yet. Upload photos to create your first gallery.</div>';
+}
+async function deletePortfolioPhoto(path){
+ if(!currentUser||!path.startsWith(currentUser.id+'/')){alert('You can only delete photos from your own portfolio.');return;}
+ if(!confirm('Delete this photo from your portfolio?'))return;
+ const status=document.getElementById('portfolioStatus');
+ if(status)status.innerText='Deleting photo...';
+ const {error}=await pixora.storage.from(PORTFOLIO_BUCKET).remove([path]);
+ if(error){if(status)status.innerText='Could not delete photo: '+error.message;return;}
+ if(status)status.innerText='Photo deleted.';
+ await loadPortfolio();
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.delete-photo');
+ if(button){event.preventDefault();}
+});
+async function logout(){
+ await pixora.auth.signOut();
+ currentUser=null;
+ document.getElementById('dashboard').classList.add('hidden');
+ document.getElementById('publicSite').classList.remove('hidden');
+ document.getElementById('footer').classList.remove('hidden');
+ document.getElementById('publicNav').classList.remove('hidden');
+ document.getElementById('logoutTop').classList.add('hidden');
+ document.getElementById('login').scrollIntoView({behavior:'smooth'});
+ setMessage('You have been logged out.');
+}
+pixora.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user){
+  currentUser=session.user;
+  if(!document.getElementById('dashboard').classList.contains('hidden'))return;
+  setTimeout(()=>openDashboard(currentUser.user_metadata?.account_type||'photographer'),0);
+ }
+});
+(async()=>{
+ const {data:{session}}=await pixora.auth.getSession();
+ if(session?.user){currentUser=session.user;await openDashboard(currentUser.user_metadata?.account_type||'photographer');}
+})();
+</script>
+</body>
+</html>
